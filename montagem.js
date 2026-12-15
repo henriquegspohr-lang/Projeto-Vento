@@ -150,6 +150,13 @@ export const DET={
   monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);chapa(g,at(0,0,.03),[.05,.05,.003]);chapa(g,at(0,0,.036),[.05,.05,.003],MD.borracha);
    const f=new THREE.Mesh(new THREE.BoxGeometry(.30,.005,.12),MD.fibra);f.position.copy(at(0,0,.0405));g.add(f);paraf(g,at(0,0,.045),V(0,1,0),.008,.03);
    L.push([at(.1,0,.06),'carroceria em fibra'],[at(0,.04,.075),'M8 + arruela larga'],[at(-.06,.04,.028),'aba 3 mm + borracha 3 mm'])}},
+ dobradica:{t:'Dobradiça da porta de levantar',f:8,itens:['Dobradiças no teto, no canto de trás da porta: a porta sobe e vai na diagonal para trás, girando cerca de 100° (estudo de forma: eixo e ângulo finais são do engenheiro)','O arco de proteção ganha um tubo ao longo do teto, de cada lado, para receber as dobradiças. A dobradiça fica acima da cabeça e não pode tirar a folga de 3 cm','Dobradiça de aço com pino de 12 mm e bucha de bronze, presa por quatro parafusos M8 classe 8.8 numa chapa de 4 mm soldada no chassi','Dois amortecedores a gás por porta (como os de tampa traseira), escolhidos pelo peso real da porta','Na fibra da porta: chapa de reforço laminada por dentro no ponto da dobradiça e do amortecedor','Aberta, a porta chega a cerca de 2,0 m de altura e os dois lados juntos ocupam cerca de 2,4 m de largura: conferir garagem e oficina','Saída de emergência: fecho que abre por dentro sem energia e plano para o caso de o carro virar (o teto bloqueia a porta). Com dobradiça no teto, o carro capotado prende a porta: pino de dobradiça que sai por dentro ou vidro removível. Ponto a resolver com o engenheiro'],
+  monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);chapa(g,at(0,0,.04),[.10,.06,.004]);for(const x of[-.035,.035])for(const y of[-.02,.02])paraf(g,at(x,y,.04),V(0,1,0),.008,.03);
+   const pi=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.09,16),MD.rot);pi.position.copy(at(0,0,.07));pi.rotation.z=Math.PI/2;g.add(pi);
+   for(const x of[-.03,.03]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.025,20),mat(0xb08d57,{metalness:.7,roughness:.4}));b.position.copy(at(x,0,.07));b.rotation.z=Math.PI/2;g.add(b)}
+   chapa(g,at(0,.05,.12),[.07,.08,.004],MD.chapa,[0,0,.4]);const f=new THREE.Mesh(new THREE.BoxGeometry(.28,.005,.14),MD.fibra);f.position.copy(at(.06,0,.16));f.rotation.z=.4;g.add(f);
+   tb(g,at(.12,-.04,.02),at(.18,-.04,.20),.009,mat(0x222222));tb(g,at(.18,-.04,.20),at(.21,-.04,.29),.004,MD.rot);
+   L.push([at(0,.06,.04),'chapa 4 mm + 4 × M8'],[at(0,0,.10),'pino 12 + bucha de bronze'],[at(.12,0,.24),'porta em fibra com reforço'],[at(.22,-.04,.16),'amortecedor a gás'])}},
  pinca:{t:'Pinça e disco de freio',f:6,itens:['Pinça e disco de carro de série, novos, com a manga de eixo compatível','Parafusos da pinça: os originais, no torque do manual do fabricante','Disco de cerca de 260 mm na frente e 270 mm atrás (estimativa)','Mangueira flexível nova até a linha rígida presa no chassi'],
   monta(g,L,D){const d=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.022,48),mat(0x777777,{metalness:.8,roughness:.35}));d.rotation.x=Math.PI/2;d.position.copy(at(0,0,0));g.add(d);
    chapa(g,at(.10,0,.07),[.11,.06,.06],M.freio,[0,0,-.6]);for(const s of[-1,1])paraf(g,at(.06+s*.03,-.04,.03+s*.03),V(0,0,1),.010,.07);
@@ -158,7 +165,7 @@ export const DET={
 export function detalhe(id){const d=DET[id];const g=new THREE.Group();const L=[],D=[];d.monta(g,L,D);return{g,L,D,c:P0.clone().add(new THREE.Vector3(0,.08,0))}}
 export const PONTOS={5:[[1.30,-.62,.15,'no'],[2.65,-.45,.90,'no'],[2.15,-.55,.17,'cinto'],[2.05,-.30,.15,'banco'],[.95,-.45,.48,'carroceria'],[3.0,-.45,.17,'coxim']],
  6:[[.62,-.38,.18,'orelha'],[.86,-.44,.52,'amort'],[.95,-.20,.28,'direcao'],[.89,-.60,.41,'pinca'],[3.0,-.42,.17,'orelha']],
- 7:[[2.75,-.30,.25,'coxim'],[3.20,-.30,.22,'coxim']],9:[[2.15,-.55,.17,'cinto'],[2.65,-.45,.88,'cinto'],[2.05,-.30,.22,'banco']],8:[[.95,-.45,.48,'carroceria'],[2.0,-.66,.50,'carroceria']]};
+ 7:[[2.75,-.30,.25,'coxim'],[3.20,-.30,.22,'coxim']],9:[[2.15,-.55,.17,'cinto'],[2.65,-.45,.88,'cinto'],[2.05,-.30,.22,'banco']],8:[[.95,-.45,.48,'carroceria'],[2.0,-.66,.50,'carroceria'],[2.32,-.30,1.06,'dobradica']]};
 export function marcadores(F){for(const n in PONTOS){const f=F[n];if(!f)continue;PONTOS[n].forEach(([x,y,z,id],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,20,14),new THREE.MeshBasicMaterial({color:0x1f6fd1,depthTest:false,transparent:true,opacity:.9}));
   m.renderOrder=10;m.position.copy(V(x,y,z));m.userData.det=id;f.g.add(m);f.hot=(f.hot||[]);f.hot.push(m);f.lbl.push([V(x,y,z+.07),`${i+1}. ${DET[id].t.split(' (')[0]}`,id])})}}
 
@@ -203,7 +210,7 @@ export function fases(secoes){
  f=nova(8,{t:'Carroceria: modelo, moldes e peças',corpo:'fantasma',aviso:AV2,leg:['gab','chassi','ponto'],
   itens:[]});
  const ng=gabaritos(f.g,secoes);chassi(f.g,mat(COR.chassi,{transparent:true,opacity:.25}),true);rodas(f.g);
- f.itens=[`Modelo em tamanho real (plug) feito sobre ${ng} gabaritos de MDF, um a cada 200 mm (linhas marrons)`,'Cada gabarito é o corte da carroceria naquele ponto e sai do modelo 3D, para corte a laser ou CNC','Depois vêm massa, lixa e primer no modelo; do modelo saem os moldes em partes e deles as peças em fibra de vidro','Peças previstas: frente com capô, cabine, duas portas, traseira com tampa do motor','Faróis, lanternas e retrovisores precisam ser homologados'];
+ f.itens=[`Modelo em tamanho real (plug) feito sobre ${ng} gabaritos de MDF, um a cada 200 mm (linhas marrons)`,'Cada gabarito é o corte da carroceria naquele ponto e sai do modelo 3D, para corte a laser ou CNC','Depois vêm massa, lixa e primer no modelo; do modelo saem os moldes em partes e deles as peças em fibra de vidro','Peças previstas: frente com capô, cabine, duas portas de levantar (dobradiças no teto, abrem para cima e para trás), traseira com tampa do motor','Faróis, lanternas e retrovisores precisam ser homologados'];
  D(f,[-.12,-1.05,.02],[4.04,-1.05,.02],'carroceria 4.160');L(f,[2.0,0,1.15],'gabaritos a cada 200 mm');
 
  f=nova(9,{t:'Elétrica e interior',corpo:'fantasma',aviso:AV+' Os pontos de cinto também são cálculo do engenheiro.',leg:['elet','banco','cinto','ponto'],
@@ -222,6 +229,6 @@ export function fases(secoes){
 
  f=nova(12,{t:'Legalização',corpo:'cheio',aviso:AV2+' Exigências a confirmar com o Detran/RS e a ITL.',leg:[],
   itens:['Placa traseira já no modelo; falta desenhar a luz de placa','Placa dianteira: o bico em ponta ainda não tem lugar para ela. Precisa ser resolvido antes dos moldes','Número do chassi gravado na estrutura e nos vidros','Faróis, lanternas, setas e retrovisores homologados, na altura e posição legais','Cinto de três pontos nos dois bancos']});
- L(f,[3.87,0,.50],'placa traseira e luz');L(f,[-.05,0,.45],'placa dianteira: falta lugar');L(f,[2.0,-.62,.25],'número do chassi');L(f,[.15,-.55,.50],'faróis e setas');L(f,[3.85,-.55,.55],'lanternas');L(f,[1.47,-.86,.90],'retrovisor');
+ L(f,[3.87,0,.50],'placa traseira e luz');L(f,[-.05,0,.45],'placa dianteira: falta lugar');L(f,[2.0,-.62,.25],'número do chassi');L(f,[.15,-.55,.50],'faróis e setas');L(f,[3.85,-.55,.55],'lanternas');L(f,[1.74,-.86,.90],'retrovisor');
  return F;
 }
