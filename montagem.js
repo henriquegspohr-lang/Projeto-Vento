@@ -5,12 +5,13 @@ import * as THREE from './lib/three.module.js';
 
 const V=(x,y,z)=>new THREE.Vector3(x,z,-y);
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1,...o});
-export const COR={chassi:0x5b7a99,susp:0xd9822b,dir:0x2f9a5a,freio:0xc0392b,motor:0x4a4d52,agua:0x2f7fd1,comb:0xd8a520,esc:0x9c6b3c,elet:0xe0c020,piloto:0xd9c2a0,gab:0xc9a26b,oficina:0x8a8f96,pneu:0x1a1a1a,inspe:0x2f7fd1,banco:0x6b3a1e,cinto:0xc0392b};
+export const COR={chassi:0x5b7a99,susp:0xd9822b,dir:0x2f9a5a,freio:0xc0392b,motor:0x4a4d52,agua:0x2f7fd1,comb:0xd8a520,esc:0x9c6b3c,elet:0xe0c020,piloto:0xd9c2a0,gab:0xc9a26b,oficina:0x8a8f96,pneu:0x1a1a1a,inspe:0x2f7fd1,solda:0xf0a030,ponto:0x1f6fd1,banco:0x6b3a1e,cinto:0xc0392b};
 const M={};for(const k in COR)M[k]=mat(COR[k]);
 M.piloto=mat(COR.piloto,{transparent:true,opacity:.55,depthWrite:false});
 M.chao=mat(0xd8d4cc,{roughness:.9});M.area=mat(0xb5352b,{transparent:true,opacity:.12,depthWrite:false});M.areaL=mat(0x2f7fd1,{transparent:true,opacity:.12,depthWrite:false});
 
-function tube(g,a,b,r,m){const d=b.clone().sub(a),L=d.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,14),m);
+export const EST={tubos:{},nos:new Map()};let CONTA=false;
+function tube(g,a,b,r,m){const d=b.clone().sub(a),L=d.length();if(CONTA){const k=Math.round(r*2000*10)/10;EST.tubos[k]=(EST.tubos[k]||0)+L;for(const p of[a,b]){const key=p.toArray().map(v=>v.toFixed(2)).join(',');EST.nos.set(key,(EST.nos.get(key)||0)+1)}}const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,14),m);
  c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());c.castShadow=true;g.add(c);return c}
 function line(g,pts,r,m){for(let i=0;i<pts.length-1;i++)tube(g,pts[i],pts[i+1],r,m);for(const p of pts){const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.02,12,8),m);s.position.copy(p);g.add(s)}}
 function box(g,c,s,m,rotY=0){const b=new THREE.Mesh(new THREE.BoxGeometry(s[0],s[2],s[1]),m);b.position.copy(V(...c));b.rotation.z=rotY;b.castShadow=true;g.add(b);return b}
@@ -58,13 +59,13 @@ function suspensao(g,simples=false){
  });
  // direção: caixa atrás do eixo dianteiro, barras até as mangas, coluna até o volante
  tube(g,V(.95,-.38,.28),V(.95,.38,.28),.022,M.dir);both(s=>tube(g,V(.95,s*.38,.28),V(.90,s*.64,.29),.010,M.dir));
- line(g,[V(.95,.30,.29),V(1.30,.30,.42),V(1.80,.30,.61)],.012,M.dir);
- const vol=new THREE.Mesh(new THREE.TorusGeometry(.17,.014,10,48),M.dir);vol.position.copy(V(1.86,.30,.63));vol.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),V(.5,0,.19).normalize());g.add(vol);
+ line(g,[V(.95,-.30,.29),V(1.30,-.30,.42),V(1.80,-.30,.61)],.012,M.dir);
+ const vol=new THREE.Mesh(new THREE.TorusGeometry(.17,.014,10,48),M.dir);vol.position.copy(V(1.86,-.30,.63));vol.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),V(.5,0,.19).normalize());g.add(vol);
  if(simples)return;
  // pedais e cilindro-mestre
- box(g,[1.04,.30,.30],[.10,.24,.06],M.freio);cyl(g,[1.08,.30,.42],.02,.12,M.freio,'x');
+ box(g,[1.04,-.30,.30],[.10,.24,.06],M.freio);cyl(g,[1.08,-.30,.42],.02,.12,M.freio,'x');
  // linhas de freio (duplo circuito)
- const lf=mat(0xe06a5a);for(const s of[1,-1]){line(g,[V(1.08,.30,.42),V(1.0,s*.20,.18),V(.92,s*.55,.20),V(.82,s*.62,.30)],.004,lf);line(g,[V(1.08,.30,.42),V(1.0,.06,.16),V(2.65,s*.06,.16),V(3.0,s*.40,.19),V(3.22,s*.62,.30)],.004,lf)}
+ const lf=mat(0xe06a5a);for(const s of[1,-1]){line(g,[V(1.08,-.30,.42),V(1.0,s*.20,.18),V(.92,s*.55,.20),V(.82,s*.62,.30)],.004,lf);line(g,[V(1.08,-.30,.42),V(1.0,.06,.16),V(2.65,s*.06,.16),V(3.0,s*.40,.19),V(3.22,s*.62,.30)],.004,lf)}
 }
 // ---------- motor e sistemas (volumes reservados) ----------
 function motor(g){
@@ -79,8 +80,8 @@ function motor(g){
 }
 // ---------- elétrica e interior ----------
 function eletrica(g){
- const el=M.elet;box(g,[.62,.30,.27],[.25,.17,.19],mat(0x333333));box(g,[1.62,-.36,.50],[.06,.20,.14],el);box(g,[2.05,0,.40],[.06,.06,.06],M.freio);
- for(const s of[1,-1]){line(g,[V(1.62,-.30,.48),V(1.10,s*.50,.40),V(.40,s*.55,.42),V(.10,s*.55,.42)],.006,el);line(g,[V(1.62,-.30,.48),V(2.0,s*.10,.30),V(2.65,s*.30,.30),V(3.50,s*.55,.45),V(3.85,s*.55,.45)],.006,el)}
+ const el=M.elet;box(g,[.62,.30,.27],[.25,.17,.19],mat(0x333333));box(g,[1.62,.36,.50],[.06,.20,.14],el);box(g,[2.05,0,.40],[.06,.06,.06],M.freio);
+ for(const s of[1,-1]){line(g,[V(1.62,.30,.48),V(1.10,s*.50,.40),V(.40,s*.55,.42),V(.10,s*.55,.42)],.006,el);line(g,[V(1.62,.30,.48),V(2.0,s*.10,.30),V(2.65,s*.30,.30),V(3.50,s*.55,.45),V(3.85,s*.55,.45)],.006,el)}
  line(g,[V(.62,.30,.36),V(1.1,.25,.20),V(2.05,0,.40)],.009,mat(0xb03020));
  // bancos e pontos de cinto
  for(const s of[1,-1]){box(g,[2.05,s*.30,.21],[.48,.44,.09],mat(0x6b3a1e));const e=box(g,[2.30,s*.30,.50],[.10,.44,.60],mat(0x6b3a1e));e.rotation.z=-.61;
@@ -103,6 +104,64 @@ function gabaritos(g,S){const m=M.gab;let n=0;
  for(const k in S){const x=+k,{b,c}=S[k];for(const L of[b,c]){if(L.length<3)continue;const pts=[...L.map(([y,z])=>V(x,y,z)),...L.slice().reverse().map(([y,z])=>V(x,-y,z))];
   const cv=new THREE.CatmullRomCurve3(pts,L===b);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,pts.length,.007,6,L===b),m));}n++}
  return n}
+
+// ---------- detalhes clicáveis (estudo para o engenheiro, com ART) ----------
+const MD={aco:mat(0x8d969e,{metalness:.75,roughness:.35}),solda:mat(0xc8a060,{metalness:.6,roughness:.5}),parafuso:mat(0x4b4f55,{metalness:.8,roughness:.3}),
+ chapa:mat(0x7d8790,{metalness:.7,roughness:.4}),borracha:mat(0x1c1c1c,{roughness:.9}),fibra:mat(0xb5352b,{roughness:.4}),bucha:mat(0xd9822b),rot:mat(0xb8bcc2,{metalness:.9,roughness:.2})};
+const P0=V(2.0,3.4,.55);  // bancada virtual ao lado do carro
+const at=(x,y,z)=>P0.clone().add(new THREE.Vector3(x,z,-y));
+function tb(g,a,b,r,m){return tube(g,a,b,r,m)}
+function anel(g,c,eixo,r,m=MD.solda,e=.0035){const t=new THREE.Mesh(new THREE.TorusGeometry(r,e,8,40),m);t.position.copy(c);t.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),eixo.clone().normalize());g.add(t);return t}
+function chapa(g,c,sz,m=MD.chapa,rot=[0,0,0]){const b=new THREE.Mesh(new THREE.BoxGeometry(sz[0],sz[2],sz[1]),m);b.position.copy(c);b.rotation.set(...rot);g.add(b);return b}
+function paraf(g,c,eixo,d,L){ // parafuso sextavado com porca e arruelas, d em metros
+ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),eixo.clone().normalize());const o=new THREE.Group();o.position.copy(c);o.quaternion.copy(q);g.add(o);
+ const ad=(geo,y,m)=>{const k=new THREE.Mesh(geo,m);k.position.y=y;o.add(k)};
+ ad(new THREE.CylinderGeometry(d/2,d/2,L,20),0,MD.parafuso);ad(new THREE.CylinderGeometry(d*.85,d*.85,d*.65,6),L/2+d*.32,MD.parafuso);
+ ad(new THREE.CylinderGeometry(d*.85,d*.85,d*.8,6),-L/2+d*.6,MD.parafuso);for(const y of[L/2-d*.1,-L/2+d*1.15])ad(new THREE.CylinderGeometry(d*1.05,d*1.05,d*.18,24),y,MD.rot);return o}
+const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,1);
+export const DET={
+ no:{t:'Nó soldado do chassi',f:5,itens:['Tubo principal de aço 38,1 × 2,0 mm (estimativa); tubo secundário 25,4 × 1,5 mm','Ponta do tubo recortada em "boca de lobo" para encostar sem folga no outro tubo (folga máxima de cerca de 1 mm)','Cordão de solda em volta toda do encontro, sem interrupção','Chapa de reforço triangular de 3 mm nos nós mais carregados: arco, pés do arco e suportes de suspensão','Processo (MIG ou TIG), arame e inspeção com líquido penetrante: definidos pelo engenheiro'],
+  monta(g,L,D){const a=at(-.25,0,0),b=at(.25,0,0),c=at(0,0,0);tb(g,a,b,.019,MD.aco);tb(g,c,at(0,0,.30),.0127,MD.aco);tb(g,c,at(.22,0,.22),.0127,MD.aco);
+   anel(g,at(0,0,.019),Y,.0135);anel(g,at(.015,0,.016),new THREE.Vector3(.7,.7,0),.0135);
+   const sh=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(.09,0),new THREE.Vector2(0,.09)]);const gu=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.003,bevelEnabled:false}),MD.chapa);gu.position.copy(at(-.11,.0015,.019));g.add(gu);
+   L.push([at(-.2,0,.05),'tubo 38,1 × 2,0'],[at(0,0,.28),'tubo 25,4 × 1,5'],[at(.05,0,.06),'solda em volta toda'],[at(-.08,0,.08),'reforço 3 mm']);D.push([at(-.25,0,-.06),at(.25,0,-.06),'500 de exemplo'])}},
+ orelha:{t:'Suporte da bandeja (ponto de fixação da suspensão)',f:6,itens:['Duas orelhas de chapa de aço de 5 mm soldadas no tubo, com 30 mm de vão entre elas (estimativa)','Furo de 12,5 mm para parafuso M12 classe 10.9, com porca autotravante e arruelas','Na bandeja: bucha de borracha ou poliuretano, ou terminal rotular (ponta articulada)','O tubo de baixo recebe reforço no ponto da orelha','Torque: tabela do parafuso, definida pelo engenheiro. Depois do aperto, marcar com tinta'],
+  monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);for(const y of[-.0175,.0175])chapa(g,at(0,y,.05),[.06,.005,.07]);
+   const bu=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.03,24),MD.bucha);bu.position.copy(at(0,0,.065));g.add(bu);   tb(g,at(.02,0,.065),at(.25,0,.065),.0127,MD.susp);paraf(g,at(0,0,.065),V(0,1,0),.012,.075);
+   L.push([at(0,.05,.10),'parafuso M12 10.9'],[at(0,-.04,.11),'orelha 5 mm'],[at(.2,0,.09),'bandeja'],[at(0,0,.02),'tubo do chassi']);D.push([at(-.06,-.0175,.12),at(-.06,.0175,.12),'vão 30'])}},
+ amort:{t:'Fixação da mola e amortecedor',f:6,itens:['Em cima: suporte de chapa de 5 mm soldado ao chassi; embaixo: orelhas na bandeja inferior','Parafuso passante M10 ou M12 classe 10.9, porca autotravante','Mola e amortecedor juntos (coilover) com regulagem de altura','Curso, carga da mola e ângulo de montagem: cálculo do engenheiro'],
+  monta(g,L,D){tb(g,at(0,0,0),at(0,0,.30),.028,mat(0xf2c14e));tb(g,at(0,0,.30),at(0,0,.36),.012,MD.rot);for(const y of[-.016,.016]){chapa(g,at(0,y,.37),[.05,.005,.06]);chapa(g,at(0,y,-.01),[.05,.005,.06])}
+   paraf(g,at(0,0,.375),V(0,1,0),.011,.06);paraf(g,at(0,0,-.015),V(0,1,0),.011,.06);L.push([at(0,.05,.38),'suporte no chassi + M12'],[at(0,0,.15),'mola e amortecedor'],[at(0,.05,-.02),'orelha na bandeja + M12'])}},
+ direcao:{t:'Fixação da caixa de direção',f:6,itens:['Caixa de direção de linha (de carro de série), presa por duas abraçadeiras','Abraçadeiras de chapa de 4 mm com dois parafusos M10 classe 8.8 cada','Altura da caixa alinhada com as bandejas, para não mexer na direção quando a roda sobe (cálculo do engenheiro)'],
+  monta(g,L,D){tb(g,at(-.25,0,0),at(.25,0,0),.022,M.dir);for(const x of[-.15,.15]){const r=new THREE.Mesh(new THREE.TorusGeometry(.026,.006,8,24,Math.PI),MD.chapa);r.position.copy(at(x,0,0));r.rotation.y=Math.PI/2;g.add(r);chapa(g,at(x,0,-.03),[.03,.08,.006]);paraf(g,at(x,.035,-.01),V(0,0,1),.010,.05);paraf(g,at(x,-.035,-.01),V(0,0,1),.010,.05)}
+   L.push([at(0,0,.05),'caixa de direção'],[at(.15,.05,-.05),'abraçadeira 4 mm + 2 × M10'])}},
+ cinto:{t:'Ancoragem do cinto de segurança',f:9,itens:['Três pontos por banco: dois no assoalho e um alto, no arco atrás do ombro','Chapa de reforço de 3 mm × 60 × 60 mm soldada no tubo, com porca soldada por baixo','Parafuso padrão de cinto 7/16" (rosca UNF), que vem com o cinto homologado','Posição e resistência: cálculo do engenheiro. A ITL confere'],
+  monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);chapa(g,at(0,0,.0215),[.06,.06,.003]);paraf(g,at(0,0,.03),V(0,1,0),.011,.04);chapa(g,at(.03,0,.055),[.07,.03,.004],mat(0x333333),[0,0,.5]);
+   const fita=new THREE.Mesh(new THREE.BoxGeometry(.05,.002,.20),mat(0x222222));fita.position.copy(at(.12,0,.13));fita.rotation.z=-.6;g.add(fita);
+   L.push([at(0,0,.07),'parafuso 7/16" UNF'],[at(-.05,.04,.03),'chapa 3 mm 60 × 60'],[at(.14,0,.20),'cinto homologado']);D.push([at(-.03,-.05,.03),at(.03,-.05,.03),'60'])}},
+ banco:{t:'Fixação do banco',f:9,itens:['Banco preso em dois trilhos, cada trilho com dois parafusos M8 classe 8.8 (quatro por banco)','Contra-chapa de 3 mm embaixo do assoalho em cada parafuso, para não rasgar','Trilhos com regulagem: escolha o curso depois de sentar no chassi (fase 5)'],
+  monta(g,L,D){for(const y of[-.20,.20]){tb(g,at(-.25,y,0),at(.25,y,0),.019,MD.aco);chapa(g,at(0,y,.035),[.42,.03,.012],MD.rot);for(const x of[-.15,.15])paraf(g,at(x,y,.03),V(0,1,0),.008,.05)}
+   chapa(g,at(0,0,.10),[.46,.44,.08],mat(0x6b3a1e));L.push([at(0,0,.16),'banco'],[at(.15,.20,.07),'trilho + 2 × M8'],[at(-.15,-.20,-.03),'contra-chapa 3 mm']);D.push([at(-.25,-.30,0),at(-.25,.30,0),'distância entre trilhos 400'])}},
+ coxim:{t:'Coxim do motor',f:7,itens:['Três ou quatro coxins de borracha entre motor/câmbio e chassi (o número depende do motor escolhido)','Suporte no chassi: chapa de 5 mm soldada com reforço; suporte no motor: o do próprio motor ou peça usinada','Parafusos M10 classe 10.9 com porca autotravante','Só é desenhado de verdade depois de escolher o motor, e o motor só depois da resposta do Ibama'],
+  monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);chapa(g,at(0,0,.04),[.10,.08,.005]);const c=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.05,24),MD.borracha);c.position.copy(at(0,0,.07));g.add(c);
+   chapa(g,at(0,0,.10),[.10,.08,.005]);chapa(g,at(0,0,.16),[.16,.12,.10],M.motor);for(const x of[-.035,.035])paraf(g,at(x,0,.05),V(0,1,0),.010,.03);
+   L.push([at(0,0,.23),'motor (a definir)'],[at(0,.05,.07),'coxim de borracha'],[at(-.05,.05,.02),'suporte 5 mm + M10'])}},
+ carroceria:{t:'Fixação da carroceria no chassi',f:8,itens:['Abas de chapa de 3 mm soldadas no chassi, a cada 300 a 400 mm na volta toda','Na fibra: bucha metálica colada e laminada por dentro (inserto), para o parafuso não rachar a peça','Parafuso M8 com arruela larga e calço de borracha de 3 mm entre fibra e chapa','Peças que abrem (capôs e portas) usam dobradiça e fecho próprios'],
+  monta(g,L,D){tb(g,at(-.2,0,0),at(.2,0,0),.019,MD.aco);chapa(g,at(0,0,.03),[.05,.05,.003]);chapa(g,at(0,0,.036),[.05,.05,.003],MD.borracha);
+   const f=new THREE.Mesh(new THREE.BoxGeometry(.30,.005,.12),MD.fibra);f.position.copy(at(0,0,.0405));g.add(f);paraf(g,at(0,0,.045),V(0,1,0),.008,.03);
+   L.push([at(.1,0,.06),'carroceria em fibra'],[at(0,.04,.075),'M8 + arruela larga'],[at(-.06,.04,.028),'aba 3 mm + borracha 3 mm'])}},
+ pinca:{t:'Pinça e disco de freio',f:6,itens:['Pinça e disco de carro de série, novos, com a manga de eixo compatível','Parafusos da pinça: os originais, no torque do manual do fabricante','Disco de cerca de 260 mm na frente e 270 mm atrás (estimativa)','Mangueira flexível nova até a linha rígida presa no chassi'],
+  monta(g,L,D){const d=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.022,48),mat(0x777777,{metalness:.8,roughness:.35}));d.rotation.x=Math.PI/2;d.position.copy(at(0,0,0));g.add(d);
+   chapa(g,at(.10,0,.07),[.11,.06,.06],M.freio,[0,0,-.6]);for(const s of[-1,1])paraf(g,at(.06+s*.03,-.04,.03+s*.03),V(0,0,1),.010,.07);
+   L.push([at(0,0,-.15),'disco 260 a 270'],[at(.13,0,.13),'pinça'],[at(.02,-.06,.0),'parafusos originais'])}}
+};
+export function detalhe(id){const d=DET[id];const g=new THREE.Group();const L=[],D=[];d.monta(g,L,D);return{g,L,D,c:P0.clone().add(new THREE.Vector3(0,.08,0))}}
+export const PONTOS={5:[[1.30,-.62,.15,'no'],[2.65,-.45,.90,'no'],[2.15,-.55,.17,'cinto'],[2.05,-.30,.15,'banco'],[.95,-.45,.48,'carroceria'],[3.0,-.45,.17,'coxim']],
+ 6:[[.62,-.38,.18,'orelha'],[.86,-.44,.52,'amort'],[.95,-.20,.28,'direcao'],[.89,-.60,.41,'pinca'],[3.0,-.42,.17,'orelha']],
+ 7:[[2.75,-.30,.25,'coxim'],[3.20,-.30,.22,'coxim']],9:[[2.15,-.55,.17,'cinto'],[2.65,-.45,.88,'cinto'],[2.05,-.30,.22,'banco']],8:[[.95,-.45,.48,'carroceria'],[2.0,-.66,.50,'carroceria']]};
+export function marcadores(F){for(const n in PONTOS){const f=F[n];if(!f)continue;PONTOS[n].forEach(([x,y,z,id],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,20,14),new THREE.MeshBasicMaterial({color:0x1f6fd1,depthTest:false,transparent:true,opacity:.9}));
+  m.renderOrder=10;m.position.copy(V(x,y,z));m.userData.det=id;f.g.add(m);f.hot=(f.hot||[]);f.hot.push(m);f.lbl.push([V(x,y,z+.07),`${i+1}. ${DET[id].t.split(' (')[0]}`,id])})}}
+
 // ---------- fases ----------
 const AV='Estudo: medidas estimadas para mostrar a posição de cada parte. A validação é do engenheiro responsável, com ART.';
 const AV2='Medidas estimadas, para planejar. Não é desenho de fabricação.';
@@ -122,32 +181,35 @@ export function fases(secoes){
  oficina(f.g);D(f,[-1.5,-2.5,.01],[5.5,-2.5,.01],'7,0 m');D(f,[5.6,2.5,.01],[5.6,-2.5,.01],'5,0 m');D(f,[0,-.9,.83],[4,-.9,.83],'mesa 4,0 m');
  L(f,[2,0,.9],'mesa de chassi');L(f,[2.4,2.15,.95],'bancada');L(f,[4.4,-1.4,.1],'lixamento');L(f,[-1.3,2.2,.65],'extintor');
 
- f=nova(5,{t:'Chassi tubular',corpo:'fantasma',aviso:AV,leg:['chassi'],
+ f=nova(5,{t:'Chassi tubular',corpo:'fantasma',aviso:AV,leg:['chassi','solda','ponto'],
   itens:['Comprimento do chassi 3.400 mm, largura máxima 1.320 mm na cabine','Tubo principal: aço de 38,1 mm × 2,0 mm (estimativa). Tubos secundários: 25,4 mm × 1,5 mm','Arco atrás dos bancos com topo a 0,94 m do chão. A cabine limita a altura, e ele fica abaixo do topo do capacete. O engenheiro decide se ele é exigido e como','Barra de impacto lateral a 0,32 m do chão, em X no assoalho, túnel central para tubos e cabos','Células triangulares: cada retângulo recebe uma diagonal']});
- chassi(f.g);rodas(f.g);D(f,[.45,-.95,.02],[3.85,-.95,.02],'chassi 3.400');D(f,[2.65,.66,.04],[2.65,-.66,.04],'1.320');D(f,[2.65,-.85,0],[2.65,-.85,.94],'arco 940');
+ CONTA=true;chassi(f.g);CONTA=false;rodas(f.g);D(f,[.45,-.95,.02],[3.85,-.95,.02],'chassi 3.400');
+ {const ms=mat(0xf0a030);let n=0;for(const [k,c] of EST.nos){if(c<2)continue;const p=k.split(',').map(Number);const s_=new THREE.Mesh(new THREE.SphereGeometry(.026,12,8),ms);s_.position.set(...p);f.g.add(s_);n++}
+  const L38=(EST.tubos['38']||0),L25=(EST.tubos['25.4']||0);
+  f.itens.push(`Pontos de solda (laranja): ${n} nós no modelo. Tubos: cerca de ${Math.round(L38)} m de 38,1 mm e ${Math.round(L25)} m de 25,4 mm, mais 15% de perda no corte (estimativa)`)}D(f,[2.65,.66,.04],[2.65,-.66,.04],'1.320');D(f,[2.65,-.85,0],[2.65,-.85,.94],'arco 940');
  L(f,[2.65,0,.98],'arco principal');L(f,[1.95,-.66,.36],'barra lateral');L(f,[2.0,0,.17],'X do assoalho');L(f,[.45,0,.50],'quadro dianteiro');
 
- f=nova(6,{t:'Suspensão, direção e freios',corpo:'fantasma',aviso:AV,leg:['chassi','susp','dir','freio'],
+ f=nova(6,{t:'Suspensão, direção e freios',corpo:'fantasma',aviso:AV,leg:['chassi','susp','dir','freio','ponto'],
   itens:['Duplo A (duas bandejas por roda) nas quatro rodas, com mola e amortecedor juntos','Caixa de direção atrás do eixo dianteiro, a 0,28 m do chão, com coluna até o volante','Discos de cerca de 260 mm na frente e 270 mm atrás, com pinça (estimativa)','Freio em dois circuitos a partir do cilindro-mestre junto aos pedais','Use mangas, rolamentos, pinças e terminais novos e de linha']});
  chassi(f.g,mat(COR.chassi,{transparent:true,opacity:.3}),true);rodas(f.g);suspensao(f.g);
  D(f,[.80,.748,.02],[.80,-.748,.02],'bitola 1.496');D(f,[3.22,.752,.02],[3.22,-.752,.02],'bitola 1.504');
- L(f,[.80,-.66,.55],'bandejas');L(f,[.95,0,.33],'caixa de direção');L(f,[1.08,.30,.50],'cilindro-mestre');L(f,[3.31,-.60,.48],'pinça e disco');
+ L(f,[.80,-.66,.55],'bandejas');L(f,[.95,0,.33],'caixa de direção');L(f,[1.08,-.30,.50],'cilindro-mestre');L(f,[3.31,-.60,.48],'pinça e disco');
 
- f=nova(7,{t:'Motor, câmbio e sistemas',corpo:'fantasma',aviso:AV+' O motor ainda não foi escolhido: aguarda a resposta do Ibama.',leg:['chassi','motor','agua','comb','esc'],
+ f=nova(7,{t:'Motor, câmbio e sistemas',corpo:'fantasma',aviso:AV+' O motor ainda não foi escolhido: aguarda a resposta do Ibama.',leg:['chassi','motor','agua','comb','esc','ponto'],
   itens:['Motor e câmbio atrás dos bancos, presos ao chassi por coxins (apoios de borracha)','Semieixos do câmbio até as rodas traseiras','Água: radiador na frente, dois tubos pelo túnel até o motor (cerca de 2,5 m cada)','Tanque protegido entre os eixos, longe do escape','Escape com catalisador e silencioso atrás, saídas na traseira']});
  chassi(f.g,mat(COR.chassi,{transparent:true,opacity:.3}),true);rodas(f.g);motor(f.g);
  D(f,[.32,-.45,.05],[2.74,-.45,.05],'tubos de água 2.400');L(f,[2.95,0,.72],'motor');L(f,[3.40,.30,.55],'câmbio');L(f,[.32,0,.55],'radiador');L(f,[2.54,0,.53],'tanque');L(f,[3.70,-.35,.30],'silencioso');
 
- f=nova(8,{t:'Carroceria: modelo, moldes e peças',corpo:'fantasma',aviso:AV2,leg:['gab','chassi'],
+ f=nova(8,{t:'Carroceria: modelo, moldes e peças',corpo:'fantasma',aviso:AV2,leg:['gab','chassi','ponto'],
   itens:[]});
  const ng=gabaritos(f.g,secoes);chassi(f.g,mat(COR.chassi,{transparent:true,opacity:.25}),true);rodas(f.g);
  f.itens=[`Modelo em tamanho real (plug) feito sobre ${ng} gabaritos de MDF, um a cada 200 mm (linhas marrons)`,'Cada gabarito é o corte da carroceria naquele ponto e sai do modelo 3D, para corte a laser ou CNC','Depois vêm massa, lixa e primer no modelo; do modelo saem os moldes em partes e deles as peças em fibra de vidro','Peças previstas: frente com capô, cabine, duas portas, traseira com tampa do motor','Faróis, lanternas e retrovisores precisam ser homologados'];
  D(f,[-.12,-1.05,.02],[4.04,-1.05,.02],'carroceria 4.160');L(f,[2.0,0,1.15],'gabaritos a cada 200 mm');
 
- f=nova(9,{t:'Elétrica e interior',corpo:'fantasma',aviso:AV+' Os pontos de cinto também são cálculo do engenheiro.',leg:['elet','banco','cinto'],
+ f=nova(9,{t:'Elétrica e interior',corpo:'fantasma',aviso:AV+' Os pontos de cinto também são cálculo do engenheiro.',leg:['elet','banco','cinto','ponto'],
   itens:['Bateria na frente, perto do radiador; caixa de fusíveis sob o painel, lado do passageiro','Chicote novo pelo túnel até a traseira, com conectores vedados','Chave geral no console, ao alcance do piloto','Três pontos de cinto por banco (vermelho): dois no assoalho e um no arco','Isolamento de calor e ruído na parede do motor, no túnel e no assoalho']});
  chassi(f.g,mat(COR.chassi,{transparent:true,opacity:.25}),true);rodas(f.g);eletrica(f.g);
- L(f,[.62,.30,.42],'bateria');L(f,[1.62,-.36,.62],'fusíveis');L(f,[2.05,0,.48],'chave geral');L(f,[2.65,.45,.98],'cinto (ponto alto)');
+ L(f,[.62,.30,.42],'bateria');L(f,[1.62,.36,.62],'fusíveis');L(f,[2.05,0,.48],'chave geral');L(f,[2.65,.45,.98],'cinto (ponto alto)');
 
  f=nova(10,{t:'Testes e ajustes',corpo:'cheio',aviso:AV2,leg:['inspe'],
   itens:['Pesar com uma balança sob cada roda (quatro pontos azuis)','Reapertar e marcar com tinta: rodas, bandejas, pinças e terminais, a cada sessão','Medir temperatura de água, óleo, cabine e tanque','Velocidades por etapas: 20, 40, 60 e 80 km/h, só em local fechado','Rodar de 300 a 500 km antes de pintar']});
